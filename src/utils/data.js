@@ -17,6 +17,11 @@ export function short(value) {
   return value == null ? 'N/A' : compactNumber.format(value)
 }
 
+export function growth(start, end) {
+  if (start == null || start <= 0 || end == null) return null
+  return ((end - start) / start) * 100
+}
+
 export function parse(csv, geo) {
   const { data, errors, meta } = Papa.parse(csv, {
     header: true,
