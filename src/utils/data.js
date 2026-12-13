@@ -1,5 +1,22 @@
 import Papa from 'papaparse'
 
+export function yearLabel(year) {
+  return year < 0 ? `${(-year).toLocaleString('en-US')} BCE` : String(year)
+}
+
+export function fmt(value) {
+  return value == null ? 'N/A' : value.toLocaleString('en-US')
+}
+
+const compactNumber = new Intl.NumberFormat('en-US', {
+  notation: 'compact',
+  maximumFractionDigits: 3,
+})
+
+export function short(value) {
+  return value == null ? 'N/A' : compactNumber.format(value)
+}
+
 export function parse(csv, geo) {
   const { data, errors, meta } = Papa.parse(csv, {
     header: true,
