@@ -1,8 +1,8 @@
-import React, { useState, useRef } from 'react'
-import { Search, X, Table2, Globe2, Users, TrendingUp } from 'lucide-react'
-import { yearLabel as yr, fmt, growth } from '../utils/data'
+import React, { useEffect, useId, useState, useRef } from 'react'
+import { ChevronDown, Search, X, Table2, Globe2, Users, TrendingUp } from 'lucide-react'
+import { yearLabel as yr, fmt, growth, parseYear } from '../utils/data'
 
-export function Table({ title, headers, rows }) {
+export function Table({ title, headers, rows, label = 'Table' }) {
   const ref = useRef()
   return (
     <>
@@ -11,7 +11,7 @@ export function Table({ title, headers, rows }) {
         aria-label={'View table for ' + title}
         onClick={() => ref.current.showModal()}
       >
-        <Table2 size={16} /> Table
+        <Table2 size={16} /> {label}
       </button>
       <dialog ref={ref} aria-label={title}>
         <div className="dialoghead">
@@ -50,34 +50,142 @@ export function Table({ title, headers, rows }) {
     </>
   )
 }
-export function Filters({ db, s, send, select }) {
+export function YearEntry({ years, year, onSelect, label = 'Type a year' }) {
+  const yearInput = useRef()
+  const id = useId()
+  const [error, setError] = useState('')
+  const [open, setOpen] = useState(false)
+  const [query, setQuery] = useState('')
+  const [active, setActive] = useState(-1)
+  const normalize = (text) => text.replace(/[,.\s]/g, '').toLowerCase()
+  const exact = parseYear(query)
+  const search = normalize(query)
+  const matches = years.filter((candidate) => {
+    if (!search) return true
+    return [yr(candidate), String(candidate), candidate < 0 ? `${-candidate} SM` : '']
+      .some((text) => normalize(text).includes(search))
+  })
+  if (search && matches.includes(exact)) {
+    matches.splice(matches.indexOf(exact), 1)
+    matches.unshift(exact)
+  }
+  const activeId = open && matches[active] !== undefined ? `${id}-${matches[active]}` : undefined
+  useEffect(() => {
+    yearInput.current.value = yr(year)
+    setError('')
+  }, [year])
+  useEffect(() => {
+    if (activeId) document.getElementById(activeId)?.scrollIntoView({ block: 'nearest' })
+  }, [activeId])
+
+  function close() {
+    setOpen(false)
+    setQuery('')
+    setActive(-1)
+  }
+  function applyYear(selected = parseYear(yearInput.current.value)) {
+    close()
+    if (!years.includes(selected)) {
+      setError('Choose a year from the available options.')
+      return
+    }
+    yearInput.current.value = yr(selected)
+    setError('')
+    if (selected !== year) onSelect(selected)
+  }
+  return (
+    <form className="year-entry" onSubmit={(event) => {
+        event.preventDefault()
+        applyYear()
+    }}>
+      <input
+        ref={yearInput}
+        role="combobox"
+        aria-label={label}
+        aria-autocomplete="list"
+        aria-expanded={open}
+        aria-controls={`${id}-options`}
+        aria-activedescendant={activeId}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${id}-error` : undefined}
+        autoComplete="off"
+        placeholder="Type or choose"
+        defaultValue={yr(year)}
+        onBlur={() => applyYear()}
+        onChange={(event) => {
+          setError('')
+          setQuery(event.currentTarget.value)
+          setActive(-1)
+          setOpen(true)
+        }}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape' && open) {
+            event.preventDefault()
+            yearInput.current.value = yr(year)
+            setError('')
+            close()
+          } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault()
+            setOpen(true)
+            if (!matches.length) return
+            const current = active < 0 ? matches.indexOf(year) : active
+            const next = event.key === 'ArrowDown' ? current + 1 : current - 1
+            setActive(Math.max(0, Math.min(matches.length - 1, next)))
+          } else if (event.key === 'Enter' && activeId) {
+            event.preventDefault()
+            applyYear(matches[active])
+          }
+        }}
+      />
+      <button type="button" className="year-toggle" tabIndex={-1}
+        aria-label={'Show options for ' + label} aria-expanded={open}
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={() => {
+          yearInput.current.focus()
+          if (open) close()
+          else {
+            setOpen(true)
+            setActive(years.indexOf(year))
+          }
+        }}
+      ><ChevronDown size={16} aria-hidden="true" /></button>
+      <ul id={`${id}-options`} className="year-options" role="listbox" aria-label={label} hidden={!open}>
+        {open && matches.map((candidate, index) => (
+          <li key={candidate} id={`${id}-${candidate}`} role="option" aria-selected={candidate === year}
+            className={index === active ? 'active' : undefined}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => applyYear(candidate)}
+          >{yr(candidate)}</li>
+        ))}
+      </ul>
+      {open && !matches.length && <small role="status">No recorded years match.</small>}
+      {error && <small id={`${id}-error`} role="alert">{error}</small>}
+    </form>
+  )
+}
+
+export function Filters({ db, s, send, select, compare, toggleCompare, showComparison }) {
   const [query, set] = useState(''),
     [open, toggle] = useState(false)
   const matches = db.countries.filter((n) =>
     n.toLowerCase().includes(query.trim().toLowerCase()),
   )
   const search = useRef()
-  function pick(n) {
+  function pick(n, { only = false, fromSearch = false } = {}) {
     if (open) search.current?.focus()
-    select(n)
+    if (only) send({ type: 'focus-only', name: n })
+    else {
+      select(n)
+      if (fromSearch && s.names.some((name) => name !== n)) showComparison()
+    }
     set('')
     toggle(false)
   }
-  const years = db.years,
-    choose = (label, current, list, fn) => (
-      <select
-        aria-label={label}
-        value={current}
-        onChange={(e) => fn(+e.target.value)}
-      >
-        {list.map((y) => (
-          <option value={y} key={y}>
-            {yr(y)}
-          </option>
-        ))}
-      </select>
-    )
-  const range = (start, end) => send({ type: 'range', start, end })
+  const years = db.years
+  const range = (start, end) => {
+    send({ type: 'range', start, end })
+    if (s.names.length > 1) showComparison()
+  }
   const filtered = years.filter((y) => y >= s.start && y <= s.end)
   const time = (y) => send({ type: 'year', y })
   return (
@@ -87,6 +195,9 @@ export function Filters({ db, s, send, select }) {
           Compare countries{' '}
           <button className="link" onClick={() => pick('Indonesia')}>
             Focus Indonesia
+          </button>
+          <button className="link" aria-pressed={compare} onClick={toggleCompare}>
+            Show comparison above map
           </button>
         </div>
         <div
@@ -106,7 +217,6 @@ export function Filters({ db, s, send, select }) {
               <button aria-pressed={!i} onClick={() => pick(n)}>
                 {n}
               </button>
-              {s.names.length > 1 && (
                 <button
                   aria-label={'Remove ' + n}
                   onClick={() => {
@@ -117,7 +227,6 @@ export function Filters({ db, s, send, select }) {
                 >
                   <X size={14} />
                 </button>
-              )}
             </span>
           ))}
           <span className="sr" id="search-help">
@@ -140,7 +249,7 @@ export function Filters({ db, s, send, select }) {
               }}
               onKeyDown={(e) => {
                 if (e.key === 'Tab' && !query) toggle(false)
-                if (e.key === 'Enter' && matches.length) pick(matches[0])
+                if (e.key === 'Enter' && matches.length) pick(matches[0], { fromSearch: true })
               }}
             />
           </label>
@@ -154,24 +263,32 @@ export function Filters({ db, s, send, select }) {
               )}
               {matches.length
                 ? matches.map((n) => (
-                    <button
-                      key={n}
-                      onMouseDown={(e) => e.preventDefault()}
-                      onClick={() => pick(n)}
-                    >
-                      {n}
-                      {s.names.includes(n) ? ' ✓' : ''}
-                    </button>
+                    <div className="country-option" key={n}>
+                      <button onClick={() => pick(n, { fromSearch: true })} aria-label={'Add ' + n + ' to comparison'}>
+                        {n}{s.names.includes(n) ? ' ✓' : ''}
+                      </button>
+                      <button onClick={() => pick(n, { only: true })} aria-label={'Focus only on ' + n}>
+                        Focus only
+                      </button>
+                    </div>
                   ))
                 : 'No matches'}
             </div>
           )}
         </div>
+        {s.names[0] && (
+          <Table
+            title={s.names[0] + ' · ' + yr(s.year)}
+            label={s.names[0] + ' data'}
+            headers={['Year', 'People']}
+            rows={[[yr(s.year), fmt(db.value(s.names[0], s.year))]]}
+          />
+        )}
       </div>
       <div>
         <div className="label">Selected year</div>
         <div className="row timeline">
-          {choose('Selected year', s.year, years, time)}
+          <YearEntry years={years} year={s.year} onSelect={time} label="Selected year" />
           <div className="slider">
             <input
               aria-label="Year within range"
@@ -200,19 +317,19 @@ export function Filters({ db, s, send, select }) {
           </button>
         </div>
         <div className="row range">
-          {choose(
-            'Start year',
-            s.start,
-            years.filter((y) => y < s.end),
-            (v) => range(v, s.end),
-          )}{' '}
-          to{' '}
-          {choose(
-            'End year',
-            s.end,
-            years.filter((y) => y > s.start),
-            (v) => range(s.start, v),
-          )}
+          <YearEntry
+            label="Start year"
+            year={s.start}
+            years={years.filter((year) => year < s.end)}
+            onSelect={(start) => range(start, s.end)}
+          />
+          to
+          <YearEntry
+            label="End year"
+            year={s.end}
+            years={years.filter((year) => year > s.start)}
+            onSelect={(end) => range(s.start, end)}
+          />
         </div>
       </div>
     </section>
@@ -261,10 +378,10 @@ export function KPIs({ s, db }) {
           yr(s.year),
           points('World'),
         ],
-        [Users, n + ' population', fmt(v(n, s.year)), yr(s.year), points(n)],
+        [Users, n ? n + ' population' : 'Country population', fmt(v(n, s.year)), yr(s.year), points(n)],
         [
           TrendingUp,
-          n + ' growth',
+          n ? n + ' growth' : 'Country growth',
           rate == null
             ? 'N/A'
             : (rate > 0 ? '+' : '') +

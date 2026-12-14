@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { Table } from './UI'
+import { Table, YearEntry } from './UI'
 import { yearLabel as yr, fmt } from '../utils/data'
 const colors = ['#ac4313', '#066c75', '#58479c', '#25629b', '#794458']
 const dash = ['solid', 'dash', 'dot', 'dashdot', 'longdash']
-export default function Trend({ s, db, send }) {
+export default function Trend({ s, db, send, headingRef }) {
   const ref = useRef(),
     [error, fail] = useState(false)
   const names = s.world ? ['World'] : s.names
@@ -12,6 +12,7 @@ export default function Trend({ s, db, send }) {
   useEffect(() => {
     const el = ref.current,
       plot = window.Plotly
+    if (!el) return
     if (!plot) {
       fail(true)
       return
@@ -128,15 +129,15 @@ export default function Trend({ s, db, send }) {
   return (
     <article className="panel trend">
       <div className="head">
-        <h2>Population trends</h2>
-        <Table
+        <h2 ref={headingRef}>Population trends</h2>
+        {!!names.length && <Table
           title={title}
           headers={['Year', ...names]}
           rows={years.map((y) => [
             yr(y),
             ...names.map((n) => fmt(db.value(n, y))),
           ])}
-        />
+        />}
       </div>
       <div className="head controls">
         <div className="switch">
@@ -160,6 +161,7 @@ export default function Trend({ s, db, send }) {
             <option value="log">Logarithmic</option>
           </select>
           <button onClick={() => send({})}>Reset zoom</button>
+          <YearEntry years={db.years} year={s.year} onSelect={(year) => send({ type: 'year', y: year })} label="Type the selected year from the trend panel" />
         </div>
       </div>
       {s.log && (
@@ -182,7 +184,8 @@ export default function Trend({ s, db, send }) {
       {error && (
         <p role="alert">Chart unavailable. Open the table for observations.</p>
       )}
-      <div
+      {!names.length && <p>Search for a country to compare, or select World.</p>}
+      {!!names.length && <div
         ref={ref}
         role="img"
         aria-label={
@@ -193,7 +196,7 @@ export default function Trend({ s, db, send }) {
           yr(s.end) +
           '. Exact observations in table.'
         }
-      />
+      />}
       <small>
         Drag to zoom or use the trend range above. Vertical guide · {yr(s.year)}
         . Gaps indicate missing observations.

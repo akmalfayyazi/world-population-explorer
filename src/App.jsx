@@ -1,5 +1,5 @@
-import React, { useReducer, useRef } from 'react'
-import { Globe2, Info, RotateCcw, X } from 'lucide-react'
+import React, { useLayoutEffect, useReducer, useRef, useState } from 'react'
+import { Globe2, Info, Keyboard, RotateCcw, X } from 'lucide-react'
 import { initial, change } from './utils/data'
 import { Filters, KPIs } from './components/UI'
 import { PopulationMap, Bars } from './components/Geography'
@@ -11,6 +11,26 @@ const source = (
 )
 function Dashboard({ db }) {
   const [s, send] = useReducer(change, initial)
+  const trendHeading = useRef()
+  const previousTrend = useRef(null)
+  const [compare, setCompare] = useState(false)
+  function changeCompare(next) {
+    if (next === compare) return
+    previousTrend.current = trendHeading.current.closest('article').getBoundingClientRect()
+    setCompare(next)
+  }
+  useLayoutEffect(() => {
+    const previous = previousTrend.current
+    previousTrend.current = null
+    if (!previous || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const panel = trendHeading.current.closest('article')
+    panel.getAnimations().forEach((animation) => animation.cancel())
+    const current = panel.getBoundingClientRect()
+    panel.animate([
+      { transform: `translate(${previous.left - current.left}px, ${previous.top - current.top}px)` },
+      { transform: 'none' },
+    ], { duration: 240, easing: 'ease-out' })
+  }, [compare])
   const props = {
     s,
     db,
@@ -19,13 +39,19 @@ function Dashboard({ db }) {
   }
   return (
     <main id="explore" tabIndex={-1}>
-      <Filters {...props} />
+      <Filters
+        {...props}
+        compare={compare}
+        toggleCompare={() => changeCompare(!compare)}
+        showComparison={() => changeCompare(true)}
+      />
       <KPIs {...props} />
-      <div className="grid">
-        <PopulationMap {...props} />
-        <Bars {...props} />
-        <Trend {...props} />
-        <Bars regional {...props} />
+      <div className={'grid' + (compare ? ' compare-grid' : '')}>
+        {(compare ? ['trend', 'map', 'ranking', 'regions'] : ['map', 'ranking', 'trend', 'regions']).map((panel) => {
+          if (panel === 'trend') return <Trend key={panel} {...props} headingRef={trendHeading} />
+          if (panel === 'map') return <PopulationMap key={panel} {...props} />
+          return <Bars key={panel} {...props} regional={panel === 'regions'} />
+        })}
       </div>
       <footer>
         <span>
@@ -68,6 +94,10 @@ export default function App({ db }) {
             </button>
           </div>
         </div>
+        <p className="keyboard-guide">
+          <Keyboard size={18} aria-hidden="true" />
+          <span><strong>Keyboard navigation</strong> · Tab: next control · Shift+Tab: previous control · Enter: activate</span>
+        </p>
       </header>
       <dialog ref={modal} aria-label="About the data">
         <div className="dialoghead">

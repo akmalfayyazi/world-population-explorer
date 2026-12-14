@@ -247,8 +247,8 @@ export function PopulationMap({ s, db, select }) {
         ))}
       </div>
       <small>
-        <b>Solid outline</b> · {s.names[0]}
-        {!db.mapped.has(s.names[0]) ? ' (no boundary)' : ''}
+        <b>Solid outline</b> · {s.names[0] ?? 'No country selected'}
+        {s.names[0] && !db.mapped.has(s.names[0]) ? ' (no boundary)' : ''}
         {s.names.length > 1 ? '　 Dashed · comparisons' : ''}　 Unmapped places
         appear in the table.
       </small>

@@ -825,3 +825,97 @@ button {
     grid-template-columns: minmax(0, 38%) minmax(0, 1fr) 5.6em;
   }
 }
+.keyboard-guide {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  max-width: calc(100% - 32px);
+  margin: 0 auto 12px;
+  padding: 9px 12px;
+  border: 1px solid #607080;
+  border-radius: 8px;
+  background: #fff;
+  color: #132f41;
+}
+.keyboard-guide svg {
+  flex: none;
+}
+.compare-grid > .trend {
+  grid-column: 1 / -1;
+}
+.country-option {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+@media (max-width: 1050px) {
+  .actions {
+    flex-shrink: 1;
+  }
+}
+@media (max-width: 480px) {
+  .range select {
+    flex-basis: 5em;
+  }
+  .bar {
+    grid-template-columns: minmax(0, 38%) minmax(0, 1fr) 5.6em;
+  }
+}
+.year-entry {
+  flex: 0 1 9em;
+  min-width: 8em;
+  position: relative;
+}
+.range .year-entry {
+  flex: 1 1 6em;
+  min-width: 7em;
+}
+.year-entry input {
+  min-width: 0;
+  min-height: 40px;
+  border: 1px solid #607080;
+  border-radius: 8px;
+  padding: 6px 34px 6px 8px;
+}
+.year-entry small {
+  display: block;
+}
+.year-toggle {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  min-height: 38px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: var(--teal);
+}
+.year-options {
+  position: absolute;
+  z-index: 12;
+  top: 42px;
+  inset-inline: 0;
+  max-height: 15rem;
+  overflow: auto;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  border: 1px solid #687c86;
+  border-radius: 8px;
+  background: #fff;
+  color: #075e5b;
+  box-shadow: 0 4px 14px #16374924;
+}
+.year-options li {
+  padding: 6px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.year-options li[aria-selected='true'],
+.year-options li:hover {
+  background: #e4f4f1;
+}
+.year-options li.active {
+  background: #006962;
+  color: #fff;
+}

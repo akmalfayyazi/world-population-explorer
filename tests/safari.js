@@ -18,9 +18,13 @@ async function run() {
     await wait()
   }
   const change = async (label, y) => {
-    let el = q('select[aria-label="' + label + '"]')
+    const el = q('[aria-label="' + label + '"]')
     el.value = y
-    el.dispatchEvent(new w.Event('change', { bubbles: true }))
+    if (el.matches('input[role="combobox"]')) {
+      el.form.requestSubmit()
+    } else {
+      el.dispatchEvent(new w.Event('change', { bubbles: true }))
+    }
     await wait()
   }
   try {
