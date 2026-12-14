@@ -1,5 +1,14 @@
 import Papa from 'papaparse'
 
+export const regions = [
+  'Africa',
+  'Asia',
+  'Europe',
+  'North America',
+  'Oceania',
+  'South America',
+]
+
 export function yearLabel(year) {
   return year < 0 ? `${(-year).toLocaleString('en-US')} BCE` : String(year)
 }
@@ -76,5 +85,50 @@ export function parse(csv, geo) {
     mapped: new Set(features.map(({ name }) => name).filter(Boolean)),
     value: (name, year) => series.get(name)?.get(year) ?? null,
     years: [...years].sort((a, b) => a - b),
+  }
+}
+
+export function ranked(names, y, value) {
+  return names
+    .filter((n) => value(n, y) != null)
+    .sort((a, b) => value(b, y) - value(a, y))
+}
+export const initial = {
+  start: 1950,
+  end: 2023,
+  year: 2023,
+  names: ['Indonesia', 'India'],
+  top: 10,
+  log: false,
+  world: false,
+}
+export function change(s, a) {
+  switch (a.type) {
+    case 'select':
+      return {
+        ...s,
+        names: [a.name, ...s.names.filter((n) => n !== a.name)].slice(0, 5),
+        world: false,
+      }
+    case 'remove':
+      return s.names.length === 1
+        ? s
+        : { ...s, names: s.names.filter((n) => n !== a.name) }
+    case 'year':
+      return {
+        ...s,
+        year: a.y,
+        start: Math.min(s.start, a.y),
+        end: Math.max(s.end, a.y),
+      }
+    case 'range':
+      return {
+        ...s,
+        start: a.start,
+        end: a.end,
+        year: Math.max(a.start, Math.min(a.end, s.year)),
+      }
+    default:
+      return { ...s, ...a }
   }
 }
