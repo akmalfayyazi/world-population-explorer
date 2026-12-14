@@ -2,12 +2,12 @@ import React, { useEffect, useRef, useState } from 'react'
 import { yearLabel as yr } from '../utils/data'
 const colors = ['#ac4313', '#066c75', '#58479c', '#25629b', '#794458']
 const dash = ['solid', 'dash', 'dot', 'dashdot', 'longdash']
-export default function Trend({ s, db }) {
+export default function Trend({ s, db, send }) {
   const ref = useRef(),
     [error, fail] = useState(false)
-  const names = s.names
+  const names = s.world ? ['World'] : s.names
   const years = db.years.filter((y) => y >= s.start && y <= s.end)
-  const title = 'Country population trends'
+  const title = (s.world ? 'World' : 'Country') + ' population trends'
   useEffect(() => {
     const el = ref.current,
       plot = window.Plotly
@@ -31,7 +31,7 @@ export default function Trend({ s, db }) {
       line: {
         width: 2.5,
         dash: dash[i],
-        color: colors[i],
+        color: s.world ? '#066c75' : colors[i],
       },
     }))
     function tickSpec(lo, hi) {
@@ -78,9 +78,9 @@ export default function Trend({ s, db }) {
             },
             yaxis: {
               ...axis,
-              title: { text: 'People' },
-              rangemode: 'tozero',
-              type: 'linear',
+              title: { text: s.log ? 'People (log)' : 'People' },
+              rangemode: s.log ? 'normal' : 'tozero',
+              type: s.log ? 'log' : 'linear',
               exponentformat: 'B',
             },
             shapes: [
@@ -129,10 +129,40 @@ export default function Trend({ s, db }) {
       <div className="head">
         <h2>Population trends</h2>
       </div>
+      <div className="head controls">
+        <div className="switch">
+          {['Countries', 'World'].map((label, i) => (
+            <button
+              key={label}
+              aria-pressed={s.world === !!i}
+              onClick={() => send({ world: !!i })}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className="row">
+          <select
+            aria-label="Population scale"
+            value={s.log ? 'log' : 'linear'}
+            onChange={(e) => send({ log: e.target.value === 'log' })}
+          >
+            <option value="linear">Linear</option>
+            <option value="log">Logarithmic</option>
+          </select>
+          <button onClick={() => send({})}>Reset zoom</button>
+        </div>
+      </div>
+      {s.log && (
+        <p>
+          Equal vertical steps mean equal ratios. A rise from 1M to 10M takes
+          the same space as 10M to 100M. Only positive values appear.
+        </p>
+      )}
       <div className="series">
         {names.map((n, i) => (
           <span key={n}>
-            <b style={{ color: colors[i] }}>
+            <b style={{ color: s.world ? '#066c75' : colors[i] }}>
               {'●■◆▲✚'[i]}
             </b>{' '}
             {n}
