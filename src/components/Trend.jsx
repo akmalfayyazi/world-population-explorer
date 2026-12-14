@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { yearLabel as yr } from '../utils/data'
+import { Table } from './UI'
+import { yearLabel as yr, fmt } from '../utils/data'
 const colors = ['#ac4313', '#066c75', '#58479c', '#25629b', '#794458']
 const dash = ['solid', 'dash', 'dot', 'dashdot', 'longdash']
 export default function Trend({ s, db, send }) {
@@ -128,6 +129,14 @@ export default function Trend({ s, db, send }) {
     <article className="panel trend">
       <div className="head">
         <h2>Population trends</h2>
+        <Table
+          title={title}
+          headers={['Year', ...names]}
+          rows={years.map((y) => [
+            yr(y),
+            ...names.map((n) => fmt(db.value(n, y))),
+          ])}
+        />
       </div>
       <div className="head controls">
         <div className="switch">
@@ -170,7 +179,9 @@ export default function Trend({ s, db, send }) {
           </span>
         ))}
       </div>
-      {error && <p role="alert">Chart unavailable.</p>}
+      {error && (
+        <p role="alert">Chart unavailable. Open the table for observations.</p>
+      )}
       <div
         ref={ref}
         role="img"
@@ -179,7 +190,8 @@ export default function Trend({ s, db, send }) {
           ' from ' +
           yr(s.start) +
           ' to ' +
-          yr(s.end)
+          yr(s.end) +
+          '. Exact observations in table.'
         }
       />
       <small>
