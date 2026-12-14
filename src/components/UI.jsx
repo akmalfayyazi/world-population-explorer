@@ -1,5 +1,6 @@
 import React, { useState, useRef } from 'react'
 import { Search, X, Table2, Globe2, Users, TrendingUp } from 'lucide-react'
+import { yearLabel as yr, fmt, growth } from '../utils/data'
 
 export function Table({ title, headers, rows }) {
   const ref = useRef()
@@ -62,6 +63,23 @@ export function Filters({ db, s, send, select }) {
     set('')
     toggle(false)
   }
+  const years = db.years,
+    choose = (label, current, list, fn) => (
+      <select
+        aria-label={label}
+        value={current}
+        onChange={(e) => fn(+e.target.value)}
+      >
+        {list.map((y) => (
+          <option value={y} key={y}>
+            {yr(y)}
+          </option>
+        ))}
+      </select>
+    )
+  const range = (start, end) => send({ type: 'range', start, end })
+  const filtered = years.filter((y) => y >= s.start && y <= s.end)
+  const time = (y) => send({ type: 'year', y })
   return (
     <section aria-label="Filters" className="panel filters">
       <div>
@@ -147,6 +165,53 @@ export function Filters({ db, s, send, select }) {
                   ))
                 : 'No matches'}
             </div>
+          )}
+        </div>
+      </div>
+      <div>
+        <div className="label">Selected year</div>
+        <div className="row timeline">
+          {choose('Selected year', s.year, years, time)}
+          <div className="slider">
+            <input
+              aria-label="Year within range"
+              type="range"
+              min="0"
+              max={filtered.length - 1}
+              value={filtered.indexOf(s.year)}
+              aria-valuetext={yr(s.year)}
+              onChange={(e) => time(filtered[e.target.value])}
+            />
+            <div>
+              <span>{yr(s.start)}</span>
+              <span>{yr(s.end)}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div className="label">
+          Trend range{' '}
+          <button
+            className="link"
+            onClick={() => range(years[0], years.at(-1))}
+          >
+            All years
+          </button>
+        </div>
+        <div className="row range">
+          {choose(
+            'Start year',
+            s.start,
+            years.filter((y) => y < s.end),
+            (v) => range(v, s.end),
+          )}{' '}
+          to{' '}
+          {choose(
+            'End year',
+            s.end,
+            years.filter((y) => y > s.start),
+            (v) => range(s.start, v),
           )}
         </div>
       </div>
