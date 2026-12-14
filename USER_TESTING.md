@@ -48,6 +48,18 @@ Use one row per participant and task. Record elapsed seconds as stop minus start
 |---|---|---|---|---|---|---|---|---|
 | | | | | | | | | |
 
+### Interview results
+
+| Code | S1 (s) | S2 (s) | S3 (s) | S4 (s) | S5 (s) | S6 (s) | S7 (s) | Recorded observations |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| A01 | 8 | 15 | 8 | 1 | 34 | 14 | 34 | S5: identified ranking and trend. S6: failed. S7: mentioned population trends. |
+| A02 | 6 | 10 | 17 | 17 | 10 | 37 | 42 | S6: succeeded. S7: reported that Fiji was not yet available. |
+| A03 | 32 | 17 | 17 | 40 | 15 | — | 14 | S6 entry recorded as `1.20`. |
+| A04 | 4 | 10 | 15 | 22 | 8 | — | 25 | S6 entry recorded as `1.05`. |
+| A05 | 10 | 7 | 3 | 4 | 12 | 40 | 34 | — |
+
+The S6 entries for A03 and A04 need confirmation before conversion to seconds. Outcomes and assistance are only recorded where the interview notes specify them.
+
 ## Error log
 
 | Code | Task | Elapsed time | Action or misunderstanding | Impact | Recovered how | Prompt given |
@@ -70,6 +82,18 @@ Which step took the most effort? What did you expect instead? What one change wo
 | Code | Ratings in order | Hardest step | Expected behavior | Suggested change |
 |---|---|---|---|---|
 | | | | | |
+
+### Interview ratings and suggestions
+
+Ratings Q1–Q6 follow the order of the statements above.
+
+| Code | Q1 | Q2 | Q3 | Q4 | Q5 | Q6 | Participant suggestions |
+|---|---:|---:|---:|---:|---:|---:|---|
+| A01 | 5 | 5 | 5 | 5 | 4 | 1 | Extend the trend range to 10,000 BCE. Make the year slider easier to use or allow typing a year. Improve keyboard accessibility. |
+| A02 | 2 | 5 | 4 | 5 | 5 | 3 | Improve the India–Indonesia population trend comparison. Show the modal immediately at the top when a trend range is entered. The third suggestion repeated the modal request. |
+| A03 | 5 | 4 | 5 | 5 | 5 | 5 | Improve keyboard controls. Add guidance or in-app help. The third suggestion repeated the keyboard request. |
+| A04 | 5 | 4 | 5 | 5 | 4 | 4 | Allow removing the only selected country in Compare without first adding another. Provide an × control to close the view. Make values clickable to reveal exact counts. |
+| A05 | 5 | 5 | 5 | 5 | 5 | 4 | Allow comparisons further back in time because the slider covers a limited year range. Allow direct year entry. Provide a slider or typed input. |
 
 ## Usability issues
 
