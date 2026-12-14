@@ -1,10 +1,27 @@
-import React from 'react'
+import React, { useReducer } from 'react'
 import { Globe2 } from 'lucide-react'
+import { initial, change } from './utils/data'
 const source = (
   <a href="https://ourworldindata.org/grapher/population?tab=map">
     Our World in Data
   </a>
 )
+function Dashboard({ db }) {
+  const [s, send] = useReducer(change, initial)
+  return (
+    <main id="explore" tabIndex={-1}>
+      <h2>{s.names[0]} · {s.year}</h2>
+      <button onClick={() => send({ type: "select", name: s.names[1] })}>Switch focus</button>
+      <footer>
+        <span>
+          Population estimates · {source} (2024) · HYDE, Gapminder and UN World
+          Population Prospects
+        </span>
+        <span>Track D · Group 6 – MUNGKENNN</span>
+      </footer>
+    </main>
+  )
+}
 export default function App({ db }) {
   return (
     <>
@@ -25,16 +42,7 @@ export default function App({ db }) {
           </div>
         </div>
       </header>
-    <main id="explore" tabIndex={-1}>
-      <p>{db.countries.length} countries and territories</p>
-      <footer>
-        <span>
-          Population estimates · {source} (2024) · HYDE, Gapminder and UN World
-          Population Prospects
-        </span>
-        <span>Track D · Group 6 – MUNGKENNN</span>
-      </footer>
-    </main>
+      <Dashboard db={db} />
     </>
   )
 }
