@@ -6,6 +6,8 @@ import {
   ranked,
   regions,
   yearLabel,
+  initial,
+  change,
   growth,
 } from '../src/utils/data.js'
 const read = (name) => readFileSync('public/data/' + name, 'utf8')
@@ -54,6 +56,19 @@ test('growth uses only valid endpoints', () => {
     '308.71',
   )
 })
+test('selection, range and focus stay coordinated', () => {
+  let state = change(initial, { type: 'year', y: -10000 })
+  assert.equal(state.start, -10000)
+  state = change(state, { type: 'range', start: 1950, end: 2000 })
+  assert.equal(state.year, 1950)
+
+  for (const name of ['Japan', 'India', 'China', 'France', 'Chile', 'Brazil']) {
+    state = change(state, { type: 'select', name })
+  }
+  assert.deepEqual(state.names, ['Brazil', 'Chile', 'France', 'China', 'India'])
+  assert.equal(change(state, { type: 'remove', name: 'Brazil' }).names[0], 'Chile')
+})
+
 test('reject malformed or duplicate source rows', () => {
   const [header, row] = csv.trim().split(/\r?\n/)
   assert.throws(() => parse([header, row, row].join('\n'), geo), /Duplicate/)
