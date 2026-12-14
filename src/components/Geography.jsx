@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useRef } from 'react'
-import { Plus, Minus, LocateFixed } from 'lucide-react'
+import { Plus, Minus, LocateFixed, Check } from 'lucide-react'
 import { Table } from './UI'
 import { yearLabel as yr, fmt, short, ranked, regions } from '../utils/data'
 
@@ -39,7 +39,7 @@ const palette = [
 ]
 const fill = (v) =>
   v == null ? '#d5dbe2' : palette[bins.findLastIndex((b) => v >= b)]
-export function PopulationMap({ s, db }) {
+export function PopulationMap({ s, db, select }) {
   const [tip, setTip] = useState(null),
     [zoom, setZoom] = useState(1),
     [center, move] = useState([500, 235])
@@ -89,7 +89,7 @@ export function PopulationMap({ s, db }) {
         />
       </div>
       <p>
-        Darker shades indicate more people.
+        Choose a country to focus on it. Darker shades indicate more people.
       </p>
       <div className="canvas">
         <div className="zooms">
@@ -185,6 +185,10 @@ export function PopulationMap({ s, db }) {
                 strokeWidth={0.95 / zoom}
                 data-country={name}
                 className={name ? 'land' : ''}
+                onClick={() => {
+                  setTip(null)
+                  if (name && !drag.current?.moved) select(name)
+                }}
                 onPointerMove={(e) =>
                   setTip({
                     name: name || properties.name,
@@ -196,6 +200,19 @@ export function PopulationMap({ s, db }) {
                 onPointerLeave={() => setTip(null)}
               />
             ))}
+            {paths
+              .filter((f) => s.names.includes(f.name))
+              .map((f) => (
+                <path
+                  key={f.code}
+                  d={f.d}
+                  fill="none"
+                  pointerEvents="none"
+                  stroke={f.name === s.names[0] ? '#b74612' : '#172846'}
+                  strokeWidth={2.5 / zoom}
+                  strokeDasharray={f.name === s.names[0] ? undefined : '4 2'}
+                />
+              ))}
           </g>
         </svg>
         {tip && (
@@ -229,6 +246,12 @@ export function PopulationMap({ s, db }) {
           </span>
         ))}
       </div>
+      <small>
+        <b>Solid outline</b> · {s.names[0]}
+        {!db.mapped.has(s.names[0]) ? ' (no boundary)' : ''}
+        {s.names.length > 1 ? '　 Dashed · comparisons' : ''}　 Unmapped places
+        appear in the table.
+      </small>
     </article>
   )
 }
@@ -277,11 +300,33 @@ export function Bars({ s, db, select, send, regional = false }) {
       <div className="barlist">
         {!names.length && <p>No country observations available.</p>}
         {names.map((n, i) => {
+          const active = !regional && s.names.includes(n),
+            focus = active && s.names[0] === n
+          const Tag = regional ? 'div' : 'button'
           return (
-            <div className="bar" key={n}>
+            <Tag
+              className={
+                'bar ' + (focus ? 'focused' : active ? 'compared' : '')
+              }
+              key={n}
+              title={n + ' · ' + fmt(v(n))}
+              {...(!regional
+                ? {
+                    onClick: () => select(n),
+                    'aria-pressed': focus,
+                    'aria-label':
+                      n +
+                      ', ' +
+                      fmt(v(n)) +
+                      ' people' +
+                      (active ? ', selected' : ''),
+                  }
+                : {})}
+            >
               <span>
                 {!regional && <small>{i + 1}</small>}
                 {n}
+                {active && <Check size={14} />}
               </span>
               <span className="track">
                 {v(n) != null && (
@@ -289,7 +334,7 @@ export function Bars({ s, db, select, send, regional = false }) {
                 )}
               </span>
               <strong>{short(v(n))}</strong>
-            </div>
+            </Tag>
           )
         })}
       </div>
