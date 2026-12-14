@@ -1,0 +1,161 @@
+import React, { useEffect, useRef, useState } from 'react'
+import { yearLabel as yr } from '../utils/data'
+const colors = ['#ac4313']
+const dash = ['solid']
+export default function Trend({ s, db }) {
+  const ref = useRef(),
+    [error, fail] = useState(false)
+  const names = [s.names[0]]
+  const years = db.years.filter((y) => y >= s.start && y <= s.end)
+  const title = 'Country population trends'
+  useEffect(() => {
+    const el = ref.current,
+      plot = window.Plotly
+    if (!plot) {
+      fail(true)
+      return
+    }
+    const traces = names.map((name, i) => ({
+      name,
+      type: 'scatter',
+      mode: 'lines+markers',
+      connectgaps: false,
+      x: years,
+      y: years.map((y) => db.value(name, y)),
+      text: years.map(yr),
+      hovertemplate: '%{text} · %{y:,.0f} people<extra>' + name + '</extra>',
+      marker: {
+        size: 5,
+        symbol: 'circle',
+      },
+      line: {
+        width: 2.5,
+        dash: dash[i],
+        color: colors[i],
+      },
+    }))
+    function tickSpec(lo, hi) {
+      const count = el.clientWidth < 480 ? 3 : 6
+      const visible = years.filter((y) => y >= lo && y <= hi)
+      if (!visible.length) return { tickvals: [], ticktext: [] }
+      const ticks = Array.from(
+        new Set(
+          Array.from({ length: count }, (_, i) =>
+            visible.reduce((best, y) => {
+              const target = lo + (i * (hi - lo)) / (count - 1)
+              return Math.abs(y - target) < Math.abs(best - target) ? y : best
+            }),
+          ),
+        ),
+      )
+      return { tickvals: ticks, ticktext: ticks.map(yr) }
+    }
+    function draw() {
+      const axis = {
+        gridcolor: '#e4ebee',
+        zeroline: false,
+        automargin: true,
+        fixedrange: false,
+      }
+      plot
+        .react(
+          el,
+          traces,
+          {
+            height: 310,
+            autosize: true,
+            margin: { l: 68, r: 24, t: 10, b: 54 },
+            font: { family: 'Arial', color: '#3b5263' },
+            hovermode: 'closest',
+            dragmode: 'zoom',
+            showlegend: false,
+            xaxis: {
+              ...axis,
+              type: 'linear',
+              title: { text: 'Year' },
+              range: [s.start, s.end],
+              ...tickSpec(s.start, s.end),
+            },
+            yaxis: {
+              ...axis,
+              title: { text: 'People' },
+              rangemode: 'tozero',
+              type: 'linear',
+              exponentformat: 'B',
+            },
+            shapes: [
+              {
+                type: 'line',
+                xref: 'x',
+                yref: 'paper',
+                x0: s.year,
+                x1: s.year,
+                y0: 0,
+                y1: 1,
+                line: { width: 1.5, dash: 'dot', color: '#607080' },
+              },
+            ],
+          },
+          { displayModeBar: false, displaylogo: false, doubleClick: 'reset' },
+        )
+        .catch(() => fail(true))
+    }
+    draw()
+    el.on('plotly_relayout', (event) => {
+      if (!('xaxis.range[0]' in event || event['xaxis.autorange'])) return
+      const [a, b] = el._fullLayout.xaxis.range
+      const spec = tickSpec(a, b)
+      plot.relayout(el, {
+        'xaxis.tickvals': spec.tickvals,
+        'xaxis.ticktext': spec.ticktext,
+      })
+    })
+    let w = el.clientWidth
+    const observer = new ResizeObserver(() => {
+      if (el.clientWidth !== w) {
+        w = el.clientWidth
+        draw()
+        plot.Plots.resize(el)
+      }
+    })
+    observer.observe(el)
+    return () => {
+      observer.disconnect()
+      plot.purge(el)
+    }
+  }, [s, db])
+  return (
+    <article className="panel trend">
+      <div className="head">
+        <h2>Population trends</h2>
+      </div>
+      <div className="series">
+        {names.map((n, i) => (
+          <span key={n}>
+            <b style={{ color: colors[i] }}>
+              {'●■◆▲✚'[i]}
+            </b>{' '}
+            {n}
+            {years.every((y) => db.value(n, y) == null) ? ' (N/A)' : ''}
+          </span>
+        ))}
+      </div>
+      {error && <p role="alert">Chart unavailable.</p>}
+      <div
+        ref={ref}
+        role="img"
+        aria-label={
+          title +
+          ' from ' +
+          yr(s.start) +
+          ' to ' +
+          yr(s.end)
+        }
+      />
+      <small>
+        Drag to zoom or use the trend range above. Vertical guide · {yr(s.year)}
+        . Gaps indicate missing observations.
+      </small>
+    </article>
+  )
+}
