@@ -247,15 +247,20 @@ export function PopulationMap({ s, db, select }) {
         ))}
       </div>
       <small>
-        <b>Solid outline</b> · {s.names[0]}
-        {!db.mapped.has(s.names[0]) ? ' (no boundary)' : ''}
-        {s.names.length > 1 ? '　 Dashed · comparisons' : ''}　 Unmapped places
-        appear in the table.
+        {s.names[0] && (
+          <>
+            <b>Focus</b> · {s.names[0]}
+            {db.mapped.has(s.names[0]) ? ' (solid outline)' : ' (no boundary)'}.{' '}
+          </>
+        )}
+        {s.names.length > 1 && 'Dashed outlines show comparisons. '}
+        Unmapped places appear in the table.
       </small>
     </article>
   )
 }
 export function Bars({ s, db, select, send, regional = false }) {
+  const [exact, setExact] = useState(null)
   const v = (n) => db.value(n, s.year)
   const sorted = ranked(regional ? regions : db.countries, s.year, db.value)
   const names = regional
@@ -302,26 +307,19 @@ export function Bars({ s, db, select, send, regional = false }) {
         {names.map((n, i) => {
           const active = !regional && s.names.includes(n),
             focus = active && s.names[0] === n
-          const Tag = regional ? 'div' : 'button'
           return (
-            <Tag
+            <button
               className={
                 'bar ' + (focus ? 'focused' : active ? 'compared' : '')
               }
               key={n}
               title={n + ' · ' + fmt(v(n))}
-              {...(!regional
-                ? {
-                    onClick: () => select(n),
-                    'aria-pressed': focus,
-                    'aria-label':
-                      n +
-                      ', ' +
-                      fmt(v(n)) +
-                      ' people' +
-                      (active ? ', selected' : ''),
-                  }
-                : {})}
+              onClick={() => {
+                setExact(n)
+                if (!regional) select(n)
+              }}
+              aria-pressed={regional ? undefined : focus}
+              aria-label={n + ', ' + (v(n) == null ? 'no observation' : fmt(v(n)) + ' people')}
             >
               <span>
                 {!regional && <small>{i + 1}</small>}
@@ -333,12 +331,12 @@ export function Bars({ s, db, select, send, regional = false }) {
                   <i style={{ width: (v(n) / max) * 100 + '%' }} />
                 )}
               </span>
-              <strong>{short(v(n))}</strong>
-            </Tag>
+              <strong aria-live="polite">{exact === n ? fmt(v(n)) : short(v(n))}</strong>
+            </button>
           )
         })}
       </div>
-      <small>People from zero · K = thousand, M = million, B = billion</small>
+      <small>Select a bar for the exact count. K = thousand, M = million, B = billion.</small>
     </article>
   )
 }

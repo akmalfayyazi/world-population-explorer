@@ -23,6 +23,16 @@ async function run() {
     el.dispatchEvent(new w.Event('change', { bubbles: true }))
     await wait()
   }
+  const type = async (el, value) => {
+    Object.getOwnPropertyDescriptor(w.HTMLInputElement.prototype, 'value')
+      .set.call(el, value)
+    el.dispatchEvent(new w.Event('input', { bubbles: true }))
+    await wait()
+  }
+  const key = async (el, value) => {
+    el.dispatchEvent(new w.KeyboardEvent('keydown', { key: value, bubbles: true }))
+    await wait()
+  }
   try {
     for (let i = 0; i < 50 && !q('.scatterlayer .trace'); i++) await wait()
     check(
@@ -33,7 +43,7 @@ async function run() {
     check(
       all('.land').length === 173 &&
         all('.legend span').length === 8 &&
-        all('button.bar').length === 10 &&
+        all('.bars:not(.regional) button.bar').length === 10 &&
         all('.regional .bar').length === 6 &&
         all('.scatterlayer .trace').length === 2,
       'Map, key, ranking, continents and Plotly lines',
@@ -98,20 +108,50 @@ async function run() {
       'Map links cards, bars and trend',
     )
     await click('button.bar')
-    check(txt('.cards').includes('India population'), 'Bar selection')
+    check(
+      txt('.cards').includes('India population') && txt('button.bar strong').includes('1,438,069,597'),
+      'Bar selection and exact count',
+    )
+    await click('.regional button.bar')
+    check(txt('.regional button.bar strong').includes('4,776,659,631'), 'Continent exact count')
     await click('.primary')
     const search = q('.search input')
     search.focus()
-    Object.getOwnPropertyDescriptor(
-      w.HTMLInputElement.prototype,
-      'value',
-    ).set.call(search, 'Japan')
-    search.dispatchEvent(new w.Event('input', { bubbles: true }))
-    await wait()
-    await click('.options button')
+    await type(search, 'Japan')
+    await key(search, 'ArrowDown')
+    check(d.activeElement === q('.options button'), 'Arrow key focuses country match')
+    await key(search, 'Enter')
     check(
       txt('.cards').includes('Japan population') && !q('.options'),
-      'Search results',
+      'Keyboard country search',
+    )
+    await click('[aria-label="View table for Japan · 2023"]')
+    check(txt('dialog[open]').includes('124,370,947'), 'Focused country exact count')
+    await click('[aria-label="Close table"]')
+    for (const country of ['Indonesia', 'India', 'Japan']) {
+      await click('[aria-label="Remove ' + country + '"]')
+    }
+    check(!q('.chip') && txt('.trend').includes('Search for a country'), 'Remove the last country')
+    await type(q('[name="year"]'), '10,000 BCE')
+    await click('.year-entry button')
+    search.focus()
+    await type(search, 'Fiji')
+    await key(search, 'Enter')
+    check(txt('.cards').includes('Fiji population') && txt('.cards').includes('N/A'), 'Fiji has no observation in 10,000 BCE')
+    await click('.primary')
+    check(
+      txt('.trend-comparison').includes('Indonesia') && txt('.trend-comparison').includes('India'),
+      'India and Indonesia endpoint comparison',
+    )
+    await click('button:has(+ .range-dialog)')
+    check(q('.range-dialog').open, 'Trend range opens a modal')
+    await type(q('[name="start"]'), '10,000 BCE')
+    await click('.range-dialog button[type="submit"]')
+    check(
+      !q('.range-dialog').open &&
+        d.activeElement === q('.trend h2') &&
+        txt('.trend-comparison caption').includes('10,000 BCE'),
+      'Apply typed BCE range and focus trend',
     )
     await click('.primary')
     let before = txt('.regional .bar')
@@ -137,6 +177,9 @@ async function run() {
     w.Plotly.Fx.hover(plot, [{ curveNumber: 0, pointNumber: 50 }])
     await wait()
     check(!!q('.hovertext'), 'Plotly tooltip')
+    plot.emit('plotly_click', { points: [{ data: plot.data[0], x: 2000 }] })
+    await wait()
+    check(txt('.trend [role="status"]').includes('216,077,789'), 'Trend point exact count')
     await w.Plotly.relayout(plot, {
       'xaxis.range[0]': 1990,
       'xaxis.range[1]': 2010,
@@ -160,7 +203,7 @@ async function run() {
     await change('Ranking size', 20)
     await click('.primary')
     check(
-      all('button.bar').length === 10 &&
+      all('.bars:not(.regional) button.bar').length === 10 &&
         txt('.map em') === '2023' &&
         all('.scatterlayer .trace').length === 2,
       'Global reset',

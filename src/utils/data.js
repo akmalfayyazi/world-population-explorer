@@ -13,6 +13,14 @@ export function yearLabel(year) {
   return year < 0 ? `${(-year).toLocaleString('en-US')} BCE` : String(year)
 }
 
+export function parseYear(input) {
+  const match = input.trim().match(/^(-?(?:\d+|\d{1,3}(?:,\d{3})+))\s*(BCE|CE)?$/i)
+  if (!match) return null
+  const year = Number(match[1].replaceAll(',', ''))
+  if (!Number.isSafeInteger(year) || (year <= 0 && match[2])) return null
+  return match[2]?.toUpperCase() === 'BCE' ? -year : year
+}
+
 export function fmt(value) {
   return value == null ? 'N/A' : value.toLocaleString('en-US')
 }
@@ -111,9 +119,7 @@ export function change(s, a) {
         world: false,
       }
     case 'remove':
-      return s.names.length === 1
-        ? s
-        : { ...s, names: s.names.filter((n) => n !== a.name) }
+      return { ...s, names: s.names.filter((n) => n !== a.name) }
     case 'year':
       return {
         ...s,

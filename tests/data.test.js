@@ -6,6 +6,7 @@ import {
   ranked,
   regions,
   yearLabel,
+  parseYear,
   initial,
   change,
   growth,
@@ -23,6 +24,14 @@ test('actual dates, BCE and sparse observations', () => {
   assert.equal(value('World', -9999), null)
   assert.equal(value('World', 1555), null)
   assert.equal(value('Fiji', -10000), null)
+})
+test('typed years preserve the supplied calendar and reject invalid notation', () => {
+  for (const year of years) assert.equal(parseYear(yearLabel(year)), year)
+  assert.equal(parseYear('-10000'), -10000)
+  assert.equal(parseYear('2000 CE'), 2000)
+  assert.equal(parseYear('0 BCE'), null)
+  assert.equal(parseYear('10,00 BCE'), null)
+  assert.equal(parseYear(''), null)
 })
 test('exact observations and rankings exclude overlapping aggregates', () => {
   assert.equal(value('World', 2023), 8091734933)
@@ -67,6 +76,9 @@ test('selection, range and focus stay coordinated', () => {
   }
   assert.deepEqual(state.names, ['Brazil', 'Chile', 'France', 'China', 'India'])
   assert.equal(change(state, { type: 'remove', name: 'Brazil' }).names[0], 'Chile')
+  state = change({ ...state, names: ['Japan'] }, { type: 'remove', name: 'Japan' })
+  assert.deepEqual(state.names, [])
+  assert.deepEqual(change(state, { type: 'select', name: 'Fiji' }).names, ['Fiji'])
 })
 
 test('reject malformed or duplicate source rows', () => {

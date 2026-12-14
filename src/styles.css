@@ -810,7 +810,45 @@ button {
   width: 1.5em;
 }
 .bar strong {
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+}
+.year-entry {
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+.year-entry input,
+.range-dialog input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #607080;
+  border-radius: 8px;
+  padding: 8px;
+  color: inherit;
+  font: inherit;
+}
+.year-entry input {
+  flex: 1 1 8em;
+}
+.range-dialog {
+  margin-top: 6vh;
+}
+.range-dialog .range label {
+  flex: 1 1 10em;
+}
+.trend-comparison {
+  margin-block: 12px;
+  overflow-x: auto;
+}
+.trend-comparison caption {
+  text-align: left;
+  font-weight: 600;
+}
+.trend-comparison th,
+.trend-comparison td {
+  overflow-wrap: anywhere;
+}
+.trend-plot {
+  overflow: hidden;
 }
 @media (max-width: 1050px) {
   .actions {
