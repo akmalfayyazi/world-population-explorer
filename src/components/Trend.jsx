@@ -1,11 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { yearLabel as yr } from '../utils/data'
-const colors = ['#ac4313']
-const dash = ['solid']
+const colors = ['#ac4313', '#066c75', '#58479c', '#25629b', '#794458']
+const dash = ['solid', 'dash', 'dot', 'dashdot', 'longdash']
 export default function Trend({ s, db }) {
   const ref = useRef(),
     [error, fail] = useState(false)
-  const names = [s.names[0]]
+  const names = s.names
   const years = db.years.filter((y) => y >= s.start && y <= s.end)
   const title = 'Country population trends'
   useEffect(() => {
@@ -26,7 +26,7 @@ export default function Trend({ s, db }) {
       hovertemplate: '%{text} · %{y:,.0f} people<extra>' + name + '</extra>',
       marker: {
         size: 5,
-        symbol: 'circle',
+        symbol: ['circle', 'square', 'diamond', 'triangle-up', 'cross'][i],
       },
       line: {
         width: 2.5,
