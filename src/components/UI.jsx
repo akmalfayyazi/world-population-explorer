@@ -218,3 +218,73 @@ export function Filters({ db, s, send, select }) {
     </section>
   )
 }
+function Spark({ points }) {
+  const valid = points.filter((p) => p[1] != null)
+  if (valid.length < 2) return null
+  const vals = valid.map((p) => p[1]),
+    min = Math.min(...vals),
+    span = Math.max(...vals) - min || 1
+  let prev = false
+  const d = points
+    .map(([x, y]) => {
+      const cmd = prev ? 'L' : 'M'
+      prev = y != null
+      return prev
+        ? cmd +
+            ((x - points[0][0]) / (points.at(-1)[0] - points[0][0])) * 130 +
+            ' ' +
+            (44 - (40 * (y - min)) / span)
+        : ''
+    })
+    .join(' ')
+  return (
+    <svg className="spark" aria-hidden="true" viewBox="-2 0 135 50">
+      <path d={d} stroke="currentColor" strokeWidth="2.5" fill="none" />
+    </svg>
+  )
+}
+export function KPIs({ s, db }) {
+  const n = s.names[0],
+    v = db.value,
+    rate = growth(v(n, s.start), v(n, s.year))
+  const points = (name) =>
+    db.years
+      .filter((y) => y >= s.start && y <= s.year)
+      .map((y) => [y, v(name, y)])
+  return (
+    <section className="cards" aria-live="polite">
+      {[
+        [
+          Globe2,
+          'World population',
+          fmt(v('World', s.year)),
+          yr(s.year),
+          points('World'),
+        ],
+        [Users, n + ' population', fmt(v(n, s.year)), yr(s.year), points(n)],
+        [
+          TrendingUp,
+          n + ' growth',
+          rate == null
+            ? 'N/A'
+            : (rate > 0 ? '+' : '') +
+              rate.toLocaleString('en-US', { maximumFractionDigits: 2 }) +
+              '%',
+          yr(s.start) + ' – ' + yr(s.year),
+        ],
+      ].map(([Icon, title, num, time, data]) => (
+        <article className="panel metric" key={title}>
+          <span className="tile">
+            <Icon size={23} />
+          </span>
+          <div>
+            <h2>{title}</h2>
+            <strong>{num}</strong>
+            <small>{time}</small>
+          </div>
+          {data && <Spark points={data} />}
+        </article>
+      ))}
+    </section>
+  )
+}
