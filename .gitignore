@@ -1,6 +1,7 @@
 node_modules/
 dist/
 .DS_Store
-
-/Explorer.html
-/Safari-check.html
+ACCESSIBILITY.md
+DEMO_GUIDE.md
+DESIGN_RATIONALE.md
+TESTING_REPORT.md
