@@ -76,6 +76,22 @@ button svg {
   width: 17px;
   height: 17px;
 }
+:focus-visible {
+  outline: 3px solid #1647c9 !important;
+  outline-offset: 2px;
+  position: relative;
+  z-index: 5;
+}
+.skip {
+  position: fixed;
+  top: -90px;
+  background: white;
+  padding: 12px;
+  z-index: 20;
+}
+.skip:focus {
+  top: 8px;
+}
 header {
   background: white;
   border-bottom: 1px solid var(--line);
@@ -664,6 +680,13 @@ th:first-child {
   }
   .metric strong {
     font-size: 22px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
   }
 }
 .sr {
