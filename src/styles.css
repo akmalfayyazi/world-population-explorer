@@ -780,6 +780,11 @@ th:first-child {
 .actions button {
   white-space: normal;
 }
+.actions [data-sound-toggle][aria-pressed='true'] {
+  background: #edf7f6;
+  border-color: #006962;
+  color: #006962;
+}
 .metric strong,
 .head h2,
 .series span,

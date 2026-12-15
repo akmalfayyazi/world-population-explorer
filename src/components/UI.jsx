@@ -189,11 +189,11 @@ export function Filters({ db, s, send, select, compare, toggleCompare, showCompa
   const filtered = years.filter((y) => y >= s.start && y <= s.end)
   const time = (y) => send({ type: 'year', y })
   return (
-    <section aria-label="Filters" className="panel filters">
+    <section aria-label="Filters" className="panel filters" tabIndex={0} data-narration="filters">
       <div>
         <div className="label">
           Compare countries{' '}
-          <button className="link" onClick={() => pick('Indonesia')}>
+          <button className="link" data-narration-country="Indonesia" onClick={() => pick('Indonesia')}>
             Focus Indonesia
           </button>
           <button className="link" aria-pressed={compare} onClick={toggleCompare}>
@@ -214,7 +214,7 @@ export function Filters({ db, s, send, select, compare, toggleCompare, showCompa
         >
           {s.names.map((n, i) => (
             <span className={'chip ' + (!i ? 'active' : '')} key={n}>
-              <button aria-pressed={!i} onClick={() => pick(n)}>
+              <button aria-pressed={!i} data-narration-country={n} onClick={() => pick(n)}>
                 {n}
               </button>
                 <button
@@ -264,10 +264,10 @@ export function Filters({ db, s, send, select, compare, toggleCompare, showCompa
               {matches.length
                 ? matches.map((n) => (
                     <div className="country-option" key={n}>
-                      <button onClick={() => pick(n, { fromSearch: true })} aria-label={'Add ' + n + ' to comparison'}>
+                      <button data-narration-country={n} onClick={() => pick(n, { fromSearch: true })} aria-label={'Add ' + n + ' to comparison'}>
                         {n}{s.names.includes(n) ? ' ✓' : ''}
                       </button>
-                      <button onClick={() => pick(n, { only: true })} aria-label={'Focus only on ' + n}>
+                      <button data-narration-country={n} onClick={() => pick(n, { only: true })} aria-label={'Focus only on ' + n}>
                         Focus only
                       </button>
                     </div>
@@ -389,8 +389,9 @@ export function KPIs({ s, db }) {
               '%',
           yr(s.start) + ' – ' + yr(s.year),
         ],
-      ].map(([Icon, title, num, time, data]) => (
-        <article className="panel metric" key={title}>
+      ].map(([Icon, title, num, time, data], index) => (
+        <article className="panel metric" key={title} tabIndex={0} aria-label={title}
+          data-narration={['world', 'country', 'growth'][index]}>
           <span className="tile">
             <Icon size={23} />
           </span>

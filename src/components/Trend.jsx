@@ -127,7 +127,7 @@ export default function Trend({ s, db, send, headingRef }) {
     }
   }, [s, db])
   return (
-    <article className="panel trend">
+    <article className="panel trend" tabIndex={0} aria-label="Population trends" data-narration="trend">
       <div className="head">
         <h2 ref={headingRef}>Population trends</h2>
         {!!names.length && <Table

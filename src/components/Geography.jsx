@@ -73,7 +73,7 @@ export function PopulationMap({ s, db, select }) {
   }, [])
   const title = 'Population by country · ' + yr(s.year)
   return (
-    <article className="panel map">
+    <article className="panel map" tabIndex={0} aria-label={title} data-narration="map">
       <div className="head">
         <h2>
           Population by country <em>{yr(s.year)}</em>
@@ -185,9 +185,12 @@ export function PopulationMap({ s, db, select }) {
                 strokeWidth={0.95 / zoom}
                 data-country={name}
                 className={name ? 'land' : ''}
-                onClick={() => {
+                onClick={(event) => {
                   setTip(null)
-                  if (name && !drag.current?.moved) select(name)
+                  if (name && !drag.current?.moved) {
+                    event.currentTarget.closest('article').focus({ preventScroll: true })
+                    select(name)
+                  }
                 }}
                 onPointerMove={(e) =>
                   setTip({
@@ -264,7 +267,8 @@ export function Bars({ s, db, select, send, regional = false }) {
   const max = v(names[0]),
     title = regional ? 'Population by continent' : 'Country ranking'
   return (
-    <article className={'panel bars ' + (regional ? 'regional' : '')}>
+    <article className={'panel bars ' + (regional ? 'regional' : '')} tabIndex={0}
+      aria-label={title} data-narration={regional ? 'regions' : 'ranking'}>
       <div className="head">
         <h2>{title}</h2>
         <div className="row">
