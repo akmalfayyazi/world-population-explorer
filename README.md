@@ -2,24 +2,20 @@
 
 Information Visualization · Group 6 – MUNGKENNN · Track D, Assignment 2 Dashboard
 
-This standalone React and Vite project extends the earlier view-only Vega-Lite dashboard. It preserves the original geography, ranking, World series and Indonesia focus. It adds coordinated filters, country comparisons, six continents and keyboard-accessible data exploration. The original dashboard is unchanged.
+Explore population estimates from 10,000 BCE to 2023. The dashboard opens in 2023 with Indonesia in focus, India alongside it and a trend range of 1950–2023. The map, country ranking, continent totals and trend guide share the selected year.
 
-## Open directly in Safari
+## Run locally
 
-Run `npm run safari` after installing dependencies to generate both offline files. Open Explorer.html in Safari for the tested offline demo. It includes the same production bundle, Plotly, styles, CSV and GeoJSON. Open Safari-check.html separately to rerun the Safari checks. Both files are self-contained. The ordinary index.html entry still requires Vite or static hosting.
-
-## Run
-
-Use Node.js 22.12 or later in the 22 series and npm. From the extracted project directory run
+Use Node.js 22.12 or later in the 22 series and npm. From the repository root, run
 
 ```sh
-npm install
+npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. Use an HTTP server because the app fetches two local data files. After installation the main experience needs no internet access. No credentials or backend are required.
+Open the URL Vite prints. The app loads its CSV, GeoJSON and Plotly bundle locally. Serve the regular build over HTTP. Opening the source `index.html` directly skips Vite.
 
-## Build and check
+## Test and preview
 
 ```sh
 npm test
@@ -27,27 +23,29 @@ npm run build
 npm run preview
 ```
 
-Open the preview URL in Safari. To regenerate the standalone dashboard and native Safari test page, run the following after installation.
+The tests cover data handling, selection state, selected contrast pairs and reduced-motion CSS. The preview serves the production build from `dist/`. Check that Indonesia shows **281,190,068** in 2023. Enter **2000** in **Selected year** and press Enter. Indonesia should show **216,077,789** and China should lead the ranking.
 
-```sh
-npm run safari
-open -a Safari Safari-check.html
-```
+## Deploy with GitHub Actions
 
-Wait for Finished and check the results and error list. The script builds the files. Opening the test page runs the checks. Do not publish the test page as the dashboard.
+In **Settings → Pages**, set the publishing source to **GitHub Actions**. The [Pages workflow](.github/workflows/pages.yml) runs on pushes to `main`. To redeploy manually, open **Actions → Deploy dashboard to Pages → Run workflow** and select `main`.
 
-The ZIP also includes a prebuilt dist directory. To serve that copy without npm dependencies run `python3 -m http.server 8000 --directory dist` and open http://localhost:8000/. Rebuild after source changes.
+1. The `build` job uses Node.js 22, configures Pages, runs `npm ci` and `npm run build`, then uploads `dist/` as the Pages artifact.
+2. The `deploy` job waits for the build and publishes that artifact to the `github-pages` environment. Vite uses relative paths so assets resolve under the repository URL. No separate publishing branch is needed.
+3. Open the deployment URL from the workflow run. Reload and repeat the 2023 and 2000 checks above. Verify that the map and trend both render.
 
-## GitHub Pages
+Run tests locally before pushing. The workflow only builds and deploys. Keep private notes outside `public/` because Vite copies that directory into the published site.
 
-In a repository dedicated to this project, run the build and publish the **contents** of dist at the root of a dedicated gh-pages branch. Include assets, data and vendor alongside index.html. In Settings → Pages choose Deploy from a branch, gh-pages and /(root). If using an existing course repository, keep its other pages intact and put the built files in a new subdirectory of its current published folder. Vite uses relative URLs so both arrangements work. Check the deployed URL with a hard reload and test a year change. Never publish participant notes.
+## Offline demo and Safari checks
+
+Run `npm run safari` to rebuild and generate two self-contained files in the repository root. Open **Explorer.html** for the demo. Open **Safari-check.html** in Safari to run the interaction checks against an embedded copy of the dashboard. Wait for **Finished**, review any **FAIL** or **ERROR** lines and check **Captured errors**. Generating the files alone does not run the browser tests. Both files stay outside the Pages artifact.
 
 ## Explore
 
-- Start at 2023 with Indonesia and India, 1950–2023. Search and press Enter or choose a map shape or ranking bar. The newest choice becomes the focus and returns the trend to Countries. Choose a chip to refocus. Keep one to five selections. A sixth replaces the oldest.
-- The year menu covers all observed dates. The slider traverses the current interval by observation index. Selecting a year outside the interval extends it. Changing endpoints clamps the selected year into the new interval. All years expands the range while keeping the selected date.
-- Compare linear or logarithmic trends. Switch to World to see the global series. Drag to zoom, then use Reset zoom. Changing filters resets trend zoom. The map has independent zoom buttons and drag panning when enlarged.
-- Choose Top 5, 10 or 20. Open Table in any chart for exact counts. Reset filters restores every initial control and zoom.
+- **Select places.** Type a name in **Search countries** and press Enter for the first match, or choose a map shape or ranking bar. The first chip controls the country cards. Select a chip to refocus it. A sixth distinct choice drops the last chip.
+- **Isolate or clear.** Choose **Focus only** beside a search result to keep one place. Open **Indonesia data** (or the current country's equivalent) for its exact count. Remove any chip with ×. With no selections, the country cards show N/A. Search again or choose **World** for the global trend.
+- **Change time.** Type a recorded year in **Selected year**, the trend panel or either **Trend range** field. Try `-10000`, `10,000 BCE` or `10000 SM`. Use ↑/↓ and Enter for suggestions. Escape cancels an open list. The slider steps through observations in the current range. A year outside the range extends it. Editing the endpoints keeps the selected year inside them. **All years** restores the full interval.
+- **Compare trends.** Use **Show comparison above map** to move the trend panel. Adding a second place through search or changing the range with several places selected also brings it to the top. Switch between **Countries** and **World**, or **Linear** and **Logarithmic**. Drag to zoom and choose **Reset zoom** to return to the current range.
+- **Inspect values.** Choose Top 5, 10 or 20. Open **Table** for exact chart values and press Escape to close. Zoom and pan the map independently. **Reset filters** restores the initial layout, zoom and selections.
 
 ## Data and assumptions
 
@@ -65,4 +63,11 @@ Negative years display as BCE. Zero stays 0 at its recorded numeric position. Th
 - src/components contains filters, KPIs, tables, projected SVG geography, HTML bars and the Plotly trend.
 - public/vendor contains the Plotly.js 2.35.3 distribution module from the locally installed Jupyter renderer with a standalone browser wrapper and notices. All chart assets are local.
 - tests/data.test.js checks the frozen CSV and reducer. tests/contrast.test.js checks color pairs and motion rules. tests/offline.mjs packages the offline pages. tests/safari.js exercises the app in a local Safari frame.
-- TESTING_REPORT.md records results, limitations and the test environment. ACCESSIBILITY.md contains manual verification steps. DESIGN_RATIONALE.md, USER_TESTING.md and DEMO_GUIDE.md cover design decisions, participant forms and the defence.
+
+## Project documentation
+
+- [Demo guide](DEMO_GUIDE.md) for the three-minute walkthrough and offline backup
+- [Design rationale](DESIGN_RATIONALE.md) for chart choices and changes after interviews
+- [Usability sessions](USER_TESTING.md) for the tasks, participant responses and follow-up observations
+- [Test report](TESTING_REPORT.md) for Node and Safari results and timing limitations
+- [Accessibility evaluation](ACCESSIBILITY.md) for measured results and manual checks
