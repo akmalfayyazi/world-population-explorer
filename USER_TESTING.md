@@ -87,8 +87,8 @@ Use one row per participant and task. Record elapsed seconds as stop minus start
 | A05 | S4 | 23:03:47 | 23:03:51 | 0 | 4 | “asia” | Independent attempt | None |
 | A05 | S5 | 23:03:51 | 23:04:03 | 0 | 12 | "angka populasi berubah. china nomer 1" | Independent attempt | None |
 | A05 | S6 | 01:00:03 | 01:00:43 | 0 | 40 | "hmm bentar pake tab bisa ga ya" | Independent attempt | None |
-| A05 | S7 | 01:00:43 | 01:01:00 | 0 | 34 | "kayanya fiji ga ada datanya ini" | Independent attempt | None |
-| B01 | S1 | 01:01:00 | 01:00:09 | 0 | 9 | “india, 1.438 miliar” | Independent attempt | None |
+| A05 | S7 | 01:00:43 | 01:01:00 | 0 | 17 | "kayanya fiji ga ada datanya ini" | Independent attempt | None |
+| B01 | S1 | 01:01:00 | 01:01:09 | 0 | 9 | “india, 1.438 miliar” | Independent attempt | None |
 | B01 | S2 | 01:01:09 | 01:01:18 | 0 | 9 | “216.078 juta penduduk” | Independent attempt | None |
 | B01 | S3 | 01:01:18 | 01:01:29 | 0 | 11 | "india" | Independent attempt | None |
 | B01 | S4 | 01:01:29 | 01:01:34 | 0 | 5 | “asia” | Independent attempt | None |
@@ -107,8 +107,8 @@ Use one row per participant and task. Record elapsed seconds as stop minus start
 | B03 | S3 | 01:10:15 | 01:10:23 | 0 | 8 | "india lah keliatan" | Independent attempt | None |
 | B03 | S4 | 01:10:23 | 01:10:26 | 0 | 3 | “asia” | Independent attempt | None |
 | B03 | S5 | 01:10:26 | 01:10:40 | 0 | 14 | "jumlah penduduknya berubah sama paling atas china" | Independent attempt | None |
-| B03 | S6 | 01:10:40 | 10:11:00 | 0 | 20 | "ohh pencet tab shift tab" | Independent attempt | None |
-| B03 | S7 | 01:11:00 | 10:11:21 | 0 | 21 | "ga ada datanya nih populasi fiji 10.000 tahun lalu" | Independent attempt | None |
+| B03 | S6 | 01:10:40 | 01:11:00 | 0 | 20 | "ohh pencet tab shift tab" | Independent attempt | None |
+| B03 | S7 | 01:11:00 | 01:11:21 | 0 | 21 | "ga ada datanya nih populasi fiji 10.000 tahun lalu" | Independent attempt | None |
 
 ### Interview results
 
@@ -118,7 +118,7 @@ Use one row per participant and task. Record elapsed seconds as stop minus start
 | A02 | 6 | 10 | 17 | 17 | 10 | 37 | 42 | All tasks attempted without assistance. |
 | A03 | 32 | 17 | 17 | 40 | 15 | 80 | 14 | S6: prompted to use Tab and Shift+Tab. |
 | A04 | 4 | 10 | 15 | 22 | 8 | 65 | 25 | S6: prompted to use Tab and Shift+Tab. |
-| A05 | 10 | 7 | 3 | 4 | 12 | 40 | 34 | All tasks attempted without assistance. |
+| A05 | 10 | 7 | 3 | 4 | 12 | 40 | 17 | All tasks attempted without assistance. |
 | B01 | 9 | 9 | 11 | 5 | 10 | 18 | 10 | All tasks attempted without assistance. |
 | B02 | 2 | 5 | 20 | 1 | 12 | 35 | 12 | All tasks attempted without assistance. |
 | B03 | 7 | 8 | 8 | 3 | 14 | 20 | 21 | All tasks attempted without assistance. |
@@ -192,5 +192,5 @@ Rate severity by impact. A blocker prevents completion, major requires assistanc
 |---|---|---|---|---|---|---|---|
 | U1 | Keyboard navigation depended on familiarity with Tab and Shift+Tab. | Added a bordered keyboard guide above the dashboard. | nazhif | `4485d55` | S6 | 3/5 attempted the task without assistance before the fixes and 3/3 afterward. All three follow-up participants still identified keyboard controls as the hardest part. | Retested |
 | U2 | The trend chart was below the map and ranking. | Moved the trend panel above the map when comparison is active. | nazhif | `4485d55` | S3 | Median elapsed time was 15 s before the fixes and 11 s afterward. | Retested |
-| U3 | Year selection relied on dropdowns or a slider. | Made the selected year and both trend range fields editable, with suggestions. | Seifeldein | `4485d55` | S7 | Median elapsed time was 34 s before the fixes and 12 s afterward. | Retested |
+| U3 | Year selection relied on dropdowns or a slider. | Made the selected year and both trend range fields editable, with suggestions. | Seifeldein | `4485d55` | S7 | Median elapsed time was 25 s before the fixes and 12 s afterward. | Retested |
 | U4 | The last selected country could not be removed. | Made every country chip removable and added Focus only. | Seifeldein | `4485d55` | S6 | The user successfully closed the tab for an irrelevant country while using the keyboard. | Retested |
