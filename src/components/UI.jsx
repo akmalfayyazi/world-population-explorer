@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useState, useRef } from 'react'
 import { ChevronDown, Search, X, Table2, Globe2, Users, TrendingUp } from 'lucide-react'
 import { yearLabel as yr, fmt, growth, parseYear } from '../utils/data'
+import ReadSummary from './ReadSummary'
 
 export function Table({ title, headers, rows, label = 'Table' }) {
   const ref = useRef()
@@ -189,7 +190,7 @@ export function Filters({ db, s, send, select, compare, toggleCompare, showCompa
   const filtered = years.filter((y) => y >= s.start && y <= s.end)
   const time = (y) => send({ type: 'year', y })
   return (
-    <section aria-label="Filters" className="panel filters">
+    <section aria-label="Filters" className="panel filters" data-narration="filters">
       <div>
         <div className="label">
           Compare countries{' '}
@@ -360,7 +361,7 @@ function Spark({ points }) {
     </svg>
   )
 }
-export function KPIs({ s, db }) {
+export function KPIs({ s, db, soundEnabled }) {
   const n = s.names[0],
     v = db.value,
     rate = growth(v(n, s.start), v(n, s.year))
@@ -377,8 +378,9 @@ export function KPIs({ s, db }) {
           fmt(v('World', s.year)),
           yr(s.year),
           points('World'),
+          'world',
         ],
-        [Users, n ? n + ' population' : 'Country population', fmt(v(n, s.year)), yr(s.year), points(n)],
+        [Users, n ? n + ' population' : 'Country population', fmt(v(n, s.year)), yr(s.year), points(n), 'country'],
         [
           TrendingUp,
           n ? n + ' growth' : 'Country growth',
@@ -388,9 +390,11 @@ export function KPIs({ s, db }) {
               rate.toLocaleString('en-US', { maximumFractionDigits: 2 }) +
               '%',
           yr(s.start) + ' – ' + yr(s.year),
+          null,
+          'growth',
         ],
-      ].map(([Icon, title, num, time, data]) => (
-        <article className="panel metric" key={title}>
+      ].map(([Icon, title, num, time, data, panel]) => (
+        <article className="panel metric" key={panel} data-narration={panel}>
           <span className="tile">
             <Icon size={23} />
           </span>
@@ -398,6 +402,7 @@ export function KPIs({ s, db }) {
             <h2>{title}</h2>
             <strong>{num}</strong>
             <small>{time}</small>
+            {soundEnabled && <ReadSummary title={title} />}
           </div>
           {data && <Spark points={data} />}
         </article>

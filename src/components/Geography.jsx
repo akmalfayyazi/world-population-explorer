@@ -1,6 +1,7 @@
 import React, { useMemo, useState, useRef } from 'react'
 import { Plus, Minus, LocateFixed, Check } from 'lucide-react'
 import { Table } from './UI'
+import ReadSummary from './ReadSummary'
 import { yearLabel as yr, fmt, short, ranked, regions } from '../utils/data'
 
 // Equal Earth projection. The supplied Natural Earth polygons split at the dateline.
@@ -39,7 +40,7 @@ const palette = [
 ]
 const fill = (v) =>
   v == null ? '#d5dbe2' : palette[bins.findLastIndex((b) => v >= b)]
-export function PopulationMap({ s, db, select }) {
+export function PopulationMap({ s, db, select, soundEnabled }) {
   const [tip, setTip] = useState(null),
     [zoom, setZoom] = useState(1),
     [center, move] = useState([500, 235])
@@ -73,20 +74,23 @@ export function PopulationMap({ s, db, select }) {
   }, [])
   const title = 'Population by country · ' + yr(s.year)
   return (
-    <article className="panel map">
+    <article className="panel map" data-narration="map">
       <div className="head">
         <h2>
           Population by country <em>{yr(s.year)}</em>
         </h2>
-        <Table
-          title={title}
-          headers={['Country or territory', 'People', 'Boundary']}
-          rows={db.countries.map((n) => [
-            n,
-            fmt(v(n)),
-            db.mapped.has(n) ? 'Matched' : 'Unavailable',
-          ])}
-        />
+        <div className="row">
+          {soundEnabled && <ReadSummary title="population map" />}
+          <Table
+            title={title}
+            headers={['Country or territory', 'People', 'Boundary']}
+            rows={db.countries.map((n) => [
+              n,
+              fmt(v(n)),
+              db.mapped.has(n) ? 'Matched' : 'Unavailable',
+            ])}
+          />
+        </div>
       </div>
       <p>
         Choose a country to focus on it. Darker shades indicate more people.
@@ -255,7 +259,7 @@ export function PopulationMap({ s, db, select }) {
     </article>
   )
 }
-export function Bars({ s, db, select, send, regional = false }) {
+export function Bars({ s, db, select, send, soundEnabled, regional = false }) {
   const v = (n) => db.value(n, s.year)
   const sorted = ranked(regional ? regions : db.countries, s.year, db.value)
   const names = regional
@@ -264,10 +268,11 @@ export function Bars({ s, db, select, send, regional = false }) {
   const max = v(names[0]),
     title = regional ? 'Population by continent' : 'Country ranking'
   return (
-    <article className={'panel bars ' + (regional ? 'regional' : '')}>
+    <article className={'panel bars ' + (regional ? 'regional' : '')} data-narration={regional ? 'regions' : 'ranking'}>
       <div className="head">
         <h2>{title}</h2>
         <div className="row">
+          {soundEnabled && <ReadSummary title={title} />}
           {!regional && (
             <select
               aria-label="Ranking size"

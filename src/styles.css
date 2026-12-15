@@ -149,6 +149,7 @@ footer {
   white-space: nowrap;
 }
 .primary,
+.actions [data-sound-toggle][aria-pressed='true'],
 .switch button[aria-pressed='true'] {
   background: var(--teal);
   color: white;

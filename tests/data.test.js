@@ -10,11 +10,29 @@ import {
   change,
   growth,
 } from '../src/utils/data.js'
+import { describePanel } from '../src/utils/narration.js'
 const read = (name) => readFileSync('public/data/' + name, 'utf8')
 const csv = read('population.csv'),
   geo = JSON.parse(read('countries.geojson'))
 const db = parse(csv, geo),
   { value, years, countries } = db
+
+test('sound summaries use exact data for every dashboard panel', () => {
+  const speech = (panel, state = initial) => describePanel(panel, state, db).join(' ')
+  assert.match(speech('filters'), /Indonesia is in focus/)
+  assert.match(speech('world'), /8,091,734,933 people/)
+  assert.match(speech('country'), /281,190,068 people/)
+  assert.match(speech('growth'), /308.71 percent/)
+  assert.match(speech('map'), /India has the largest mapped population, 1,438,069,597 people/)
+  assert.match(speech('ranking', { ...initial, top: 5 }), /Rank 5, Pakistan, 247,504,505 people/)
+  assert.doesNotMatch(speech('ranking', { ...initial, top: 5 }), /Rank 6/)
+  assert.match(speech('regions'), /Asia leads with 4,776,659,631 people/)
+  assert.match(speech('trend'), /Highest percentage growth among the selected countries: India, 315\.29 percent/)
+  assert.match(speech('trend', { ...initial, world: true }), /World.*8,091,734,933 people/)
+  assert.match(speech('trend', { ...initial, names: [] }), /Choose a country/)
+  assert.match(speech('growth', { ...initial, names: ['Fiji'], start: -10000 }), /Percentage change unavailable/)
+  assert.match(speech('country', { ...initial, year: 2000 }), /216,077,789 people/)
+})
 test('actual dates, BCE and sparse observations', () => {
   assert.equal(years.length, 265)
   assert.equal(yearLabel(years[0]), '10,000 BCE')

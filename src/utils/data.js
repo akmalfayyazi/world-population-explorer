@@ -112,6 +112,8 @@ export const initial = {
 }
 export function change(s, a) {
   switch (a.type) {
+    case 'reset':
+      return initial
     case 'focus-only':
       return { ...s, names: [a.name], world: false }
     case 'select':

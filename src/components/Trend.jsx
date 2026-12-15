@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Table, YearEntry } from './UI'
+import ReadSummary from './ReadSummary'
 import { yearLabel as yr, fmt } from '../utils/data'
 const colors = ['#ac4313', '#066c75', '#58479c', '#25629b', '#794458']
 const dash = ['solid', 'dash', 'dot', 'dashdot', 'longdash']
-export default function Trend({ s, db, send, headingRef }) {
+export default function Trend({ s, db, send, headingRef, soundEnabled }) {
   const ref = useRef(),
     [error, fail] = useState(false)
   const names = s.world ? ['World'] : s.names
@@ -127,17 +128,20 @@ export default function Trend({ s, db, send, headingRef }) {
     }
   }, [s, db])
   return (
-    <article className="panel trend">
+    <article className="panel trend" data-narration="trend">
       <div className="head">
         <h2 ref={headingRef}>Population trends</h2>
-        {!!names.length && <Table
-          title={title}
-          headers={['Year', ...names]}
-          rows={years.map((y) => [
-            yr(y),
-            ...names.map((n) => fmt(db.value(n, y))),
-          ])}
-        />}
+        <div className="row">
+          {soundEnabled && <ReadSummary title="population trends" />}
+          {!!names.length && <Table
+            title={title}
+            headers={['Year', ...names]}
+            rows={years.map((y) => [
+              yr(y),
+              ...names.map((n) => fmt(db.value(n, y))),
+            ])}
+          />}
+        </div>
       </div>
       <div className="head controls">
         <div className="switch">

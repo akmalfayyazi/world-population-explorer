@@ -1,16 +1,16 @@
 import React, { useLayoutEffect, useReducer, useRef, useState } from 'react'
-import { Globe2, Info, Keyboard, RotateCcw, X } from 'lucide-react'
+import { Globe2, Info, Keyboard, RotateCcw, Volume2, VolumeX, X } from 'lucide-react'
 import { initial, change } from './utils/data'
 import { Filters, KPIs } from './components/UI'
 import { PopulationMap, Bars } from './components/Geography'
 import Trend from './components/Trend'
+import useSoundMode from './components/useSoundMode'
 const source = (
   <a href="https://ourworldindata.org/grapher/population?tab=map">
     Our World in Data
   </a>
 )
-function Dashboard({ db }) {
-  const [s, send] = useReducer(change, initial)
+function Dashboard({ db, s, send, soundEnabled }) {
   const trendHeading = useRef()
   const previousTrend = useRef(null)
   const [compare, setCompare] = useState(false)
@@ -35,6 +35,7 @@ function Dashboard({ db }) {
     s,
     db,
     send,
+    soundEnabled,
     select: (name) => send({ type: 'select', name }),
   }
   return (
@@ -66,6 +67,8 @@ function Dashboard({ db }) {
 export default function App({ db }) {
   const modal = useRef(),
     [key, reset] = useReducer((k) => k + 1, 0)
+  const [s, send] = useReducer(change, initial)
+  const sound = useSoundMode(s, db)
   return (
     <>
       <a className="skip" href="#explore">
@@ -88,7 +91,16 @@ export default function App({ db }) {
               <Info />
               About the data
             </button>
-            <button className="primary" onClick={reset}>
+            <button type="button" data-sound-toggle aria-pressed={sound.enabled}
+              disabled={!sound.supported} aria-keyshortcuts={sound.supported ? 'J' : undefined}
+              onClick={sound.toggle}>
+              {sound.enabled ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
+              Sound
+            </button>
+            <button className="primary" onClick={() => {
+              send({ type: 'reset' })
+              reset()
+            }}>
               <RotateCcw />
               Reset filters
             </button>
@@ -96,10 +108,11 @@ export default function App({ db }) {
         </div>
         <p className="keyboard-guide">
           <Keyboard size={18} aria-hidden="true" />
-          <span><strong>Keyboard navigation</strong> · Tab: next control · Shift+Tab: previous control · Enter: activate</span>
+          <span><strong>Keyboard navigation</strong> · Tab: next control · Shift+Tab: previous control · Enter: activate · {sound.supported ? 'J: toggle sound' : 'Sound unavailable in this browser'}</span>
         </p>
       </header>
-      <dialog ref={modal} aria-label="About the data">
+      {sound.error && <p role="status" className="keyboard-guide">{sound.error}</p>}
+      <dialog id="about-data" ref={modal} aria-label="About the data">
         <div className="dialoghead">
           <h2>About the data</h2>
           <button aria-label="Close" onClick={() => modal.current.close()}>
@@ -132,7 +145,7 @@ export default function App({ db }) {
           published totals. No populations are added together.
         </p>
       </dialog>
-      <Dashboard key={key} db={db} />
+      <Dashboard key={key} db={db} s={s} send={send} soundEnabled={sound.enabled} />
     </>
   )
 }
